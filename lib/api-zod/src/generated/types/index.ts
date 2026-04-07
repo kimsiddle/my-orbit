@@ -19,6 +19,7 @@ export * from "./getRecentActivityParams";
 export * from "./healthStatus";
 export * from "./interaction";
 export * from "./label";
+export * from "./linkedInVerifyBody";
 export * from "./listContactsParams";
 export * from "./listInteractionsParams";
 export * from "./listRemindersParams";

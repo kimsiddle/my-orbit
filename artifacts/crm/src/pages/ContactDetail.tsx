@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, Star, Edit2, Trash2, Plus, MapPin, Briefcase, Mail, Phone, Link as LinkIcon, Bell, MessageSquare } from "lucide-react";
+import { ArrowLeft, Star, Edit2, Trash2, Plus, MapPin, Briefcase, Mail, Phone, Link as LinkIcon, Bell, MessageSquare, Linkedin, CheckCircle2, ExternalLink, Clock } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetContact,
@@ -19,6 +19,8 @@ import {
   getListRemindersQueryKey,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import ContactForm from "@/components/ContactForm";
@@ -26,18 +28,18 @@ import InteractionForm from "@/components/InteractionForm";
 import ReminderForm from "@/components/ReminderForm";
 import { cn, formatDate, formatRelativeTime, getCategoryColor, getInitials } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import type { Contact, Label } from "@workspace/api-client-react";
+import type { Contact as ContactType } from "@workspace/api-client-react";
 
 interface Props {
   id: number;
 }
 
-function InfoRow({ icon: Icon, label, value, href }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string; href?: string }) {
+function InfoRow({ icon: Icon, label: rowLabel, value, href }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string; href?: string }) {
   return (
     <div className="flex items-start gap-3 py-2">
       <Icon className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
       <div className="min-w-0">
-        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="text-xs text-muted-foreground">{rowLabel}</p>
         {href ? (
           <a href={href} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline truncate block">
             {value}
@@ -57,6 +59,9 @@ export default function ContactDetail({ id }: Props) {
   const [editOpen, setEditOpen] = useState(false);
   const [interactionOpen, setInteractionOpen] = useState(false);
   const [reminderOpen, setReminderOpen] = useState(false);
+  const [linkedinOpen, setLinkedinOpen] = useState(false);
+  const [linkedinDraft, setLinkedinDraft] = useState({ company: "", jobTitle: "", linkedinUrl: "", location: "" });
+  const [linkedinPending, setLinkedinPending] = useState(false);
 
   const { data: contact, isLoading } = useGetContact(id, { query: { enabled: !!id, queryKey: getGetContactQueryKey(id) } });
   const { data: interactions } = useListContactInteractions(id, { query: { enabled: !!id, queryKey: getListContactInteractionsQueryKey(id) } });
@@ -155,6 +160,39 @@ export default function ContactDetail({ id }: Props) {
         },
       }
     );
+  };
+
+  const openLinkedInVerify = (c: NonNullable<typeof contact>) => {
+    setLinkedinDraft({
+      company: c.company ?? "",
+      jobTitle: c.jobTitle ?? "",
+      linkedinUrl: c.linkedinUrl ?? "",
+      location: c.location ?? "",
+    });
+    setLinkedinOpen(true);
+  };
+
+  const handleLinkedInVerify = async () => {
+    setLinkedinPending(true);
+    try {
+      await fetch(`/api/contacts/${id}/linkedin-verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          company: linkedinDraft.company || null,
+          jobTitle: linkedinDraft.jobTitle || null,
+          linkedinUrl: linkedinDraft.linkedinUrl || null,
+          location: linkedinDraft.location || null,
+        }),
+      });
+      invalidateContact();
+      setLinkedinOpen(false);
+      toast({ title: "LinkedIn info verified", description: "Professional details updated and marked as verified." });
+    } catch {
+      toast({ title: "Error", description: "Could not save LinkedIn details.", variant: "destructive" });
+    } finally {
+      setLinkedinPending(false);
+    }
   };
 
   if (isLoading) {
@@ -278,7 +316,6 @@ export default function ContactDetail({ id }: Props) {
           {contact.email && <InfoRow icon={Mail} label="Email" value={contact.email} href={`mailto:${contact.email}`} />}
           {contact.phone && <InfoRow icon={Phone} label="Phone" value={contact.phone} href={`tel:${contact.phone}`} />}
           {contact.location && <InfoRow icon={MapPin} label="Location" value={contact.location} />}
-          {contact.linkedinUrl && <InfoRow icon={LinkIcon} label="LinkedIn" value="View profile" href={contact.linkedinUrl} />}
           {contact.howWeMet && <InfoRow icon={Briefcase} label="How we met" value={contact.howWeMet} />}
         </div>
 
@@ -289,8 +326,138 @@ export default function ContactDetail({ id }: Props) {
           </div>
         )}
 
+        {/* LinkedIn section */}
+        <div className="mt-4 pt-4 border-t border-border">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Linkedin className="h-4 w-4 text-[#0A66C2]" />
+              <span className="text-sm font-medium">LinkedIn</span>
+              {contact.linkedinVerifiedAt && (
+                <span className="flex items-center gap-1 text-xs text-emerald-500">
+                  <CheckCircle2 className="h-3 w-3" />
+                  Verified {formatRelativeTime(contact.linkedinVerifiedAt)}
+                </span>
+              )}
+              {!contact.linkedinVerifiedAt && (
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Clock className="h-3 w-3" />
+                  Never verified
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              {contact.linkedinUrl && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 h-7 text-xs"
+                  asChild
+                  data-testid="button-open-linkedin"
+                >
+                  <a href={contact.linkedinUrl} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="h-3 w-3" />
+                    Open
+                  </a>
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 h-7 text-xs"
+                onClick={() => openLinkedInVerify(contact)}
+                data-testid="button-linkedin-verify"
+              >
+                <CheckCircle2 className="h-3 w-3" />
+                {contact.linkedinVerifiedAt ? "Update & re-verify" : "Review & verify"}
+              </Button>
+            </div>
+          </div>
+          {contact.linkedinVerifiedAt && (
+            <p className="text-xs text-muted-foreground mt-1.5 ml-6">
+              Last reviewed on {formatDate(contact.linkedinVerifiedAt)}
+              {contact.jobTitle && contact.company && ` · ${contact.jobTitle} at ${contact.company}`}
+            </p>
+          )}
+          {!contact.linkedinUrl && !contact.linkedinVerifiedAt && (
+            <p className="text-xs text-muted-foreground mt-1.5 ml-6">
+              Add a LinkedIn URL and verify their professional details to track accuracy over time.
+            </p>
+          )}
+        </div>
+
         <p className="text-xs text-muted-foreground mt-4">Added {formatDate(contact.createdAt)}</p>
       </div>
+
+      {/* LinkedIn Verify Dialog */}
+      <Dialog open={linkedinOpen} onOpenChange={setLinkedinOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-serif flex items-center gap-2">
+              <Linkedin className="h-4 w-4 text-[#0A66C2]" />
+              Review LinkedIn details
+            </DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground -mt-2">
+            Open their LinkedIn profile, manually review their current info, then update and save below. This stamps today as the "last verified" date.
+          </p>
+          {contact.linkedinUrl && (
+            <a
+              href={contact.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 text-sm text-primary hover:underline"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              Open {contact.name}'s LinkedIn profile
+            </a>
+          )}
+          <div className="space-y-3 mt-1">
+            <div>
+              <Label className="text-xs text-muted-foreground mb-1.5 block">LinkedIn URL</Label>
+              <Input
+                value={linkedinDraft.linkedinUrl}
+                onChange={e => setLinkedinDraft(d => ({ ...d, linkedinUrl: e.target.value }))}
+                placeholder="https://linkedin.com/in/..."
+                className="h-8 text-sm"
+              />
+            </div>
+            <div>
+              <Label className="text-xs text-muted-foreground mb-1.5 block">Job title</Label>
+              <Input
+                value={linkedinDraft.jobTitle}
+                onChange={e => setLinkedinDraft(d => ({ ...d, jobTitle: e.target.value }))}
+                placeholder="e.g. Product Director"
+                className="h-8 text-sm"
+              />
+            </div>
+            <div>
+              <Label className="text-xs text-muted-foreground mb-1.5 block">Company</Label>
+              <Input
+                value={linkedinDraft.company}
+                onChange={e => setLinkedinDraft(d => ({ ...d, company: e.target.value }))}
+                placeholder="e.g. Acme Corp"
+                className="h-8 text-sm"
+              />
+            </div>
+            <div>
+              <Label className="text-xs text-muted-foreground mb-1.5 block">Location</Label>
+              <Input
+                value={linkedinDraft.location}
+                onChange={e => setLinkedinDraft(d => ({ ...d, location: e.target.value }))}
+                placeholder="e.g. San Francisco, CA"
+                className="h-8 text-sm"
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 mt-2">
+            <Button variant="outline" size="sm" onClick={() => setLinkedinOpen(false)}>Cancel</Button>
+            <Button size="sm" onClick={handleLinkedInVerify} disabled={linkedinPending} className="gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              {linkedinPending ? "Saving…" : "Save & mark verified"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <div className="grid md:grid-cols-5 gap-6">
         {/* Interactions */}

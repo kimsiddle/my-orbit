@@ -30,6 +30,7 @@ import type {
   HealthStatus,
   Interaction,
   Label,
+  LinkedInVerifyBody,
   ListContactsParams,
   ListInteractionsParams,
   ListRemindersParams,
@@ -561,6 +562,94 @@ export const useDeleteContact = <
   TContext
 > => {
   return useMutation(getDeleteContactMutationOptions(options));
+};
+
+/**
+ * Updates professional details (company, title, LinkedIn URL, location) from a manual LinkedIn review and stamps the current time as linkedinVerifiedAt
+ * @summary Mark LinkedIn profile as verified and update professional details
+ */
+export const getVerifyLinkedInUrl = (id: number) => {
+  return `/api/contacts/${id}/linkedin-verify`;
+};
+
+export const verifyLinkedIn = async (
+  id: number,
+  linkedInVerifyBody: LinkedInVerifyBody,
+  options?: RequestInit,
+): Promise<Contact> => {
+  return customFetch<Contact>(getVerifyLinkedInUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(linkedInVerifyBody),
+  });
+};
+
+export const getVerifyLinkedInMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof verifyLinkedIn>>,
+    TError,
+    { id: number; data: BodyType<LinkedInVerifyBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof verifyLinkedIn>>,
+  TError,
+  { id: number; data: BodyType<LinkedInVerifyBody> },
+  TContext
+> => {
+  const mutationKey = ["verifyLinkedIn"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof verifyLinkedIn>>,
+    { id: number; data: BodyType<LinkedInVerifyBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return verifyLinkedIn(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type VerifyLinkedInMutationResult = NonNullable<
+  Awaited<ReturnType<typeof verifyLinkedIn>>
+>;
+export type VerifyLinkedInMutationBody = BodyType<LinkedInVerifyBody>;
+export type VerifyLinkedInMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Mark LinkedIn profile as verified and update professional details
+ */
+export const useVerifyLinkedIn = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof verifyLinkedIn>>,
+    TError,
+    { id: number; data: BodyType<LinkedInVerifyBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof verifyLinkedIn>>,
+  TError,
+  { id: number; data: BodyType<LinkedInVerifyBody> },
+  TContext
+> => {
+  return useMutation(getVerifyLinkedInMutationOptions(options));
 };
 
 /**

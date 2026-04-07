@@ -42,8 +42,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {/* Logo area */}
         <div className="flex items-center justify-between px-5 py-5 border-b border-sidebar-border">
           <div>
-            <p className="font-serif text-lg font-semibold text-sidebar-foreground tracking-tight">Rolodex</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Your personal network</p>
+            <p className="font-serif text-lg font-semibold text-sidebar-foreground tracking-tight">Orbit</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Connection Keeper</p>
           </div>
           <Button variant="ghost" size="icon" className="lg:hidden h-7 w-7" onClick={() => setSidebarOpen(false)}>
             <X className="h-4 w-4" />
@@ -76,7 +76,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
         {/* Footer */}
         <div className="px-4 py-3 border-t border-sidebar-border flex items-center justify-between">
-          <span className="text-xs text-muted-foreground">Personal CRM</span>
+          <span className="text-xs text-muted-foreground">Orbit</span>
           <ThemeToggle />
         </div>
       </aside>
@@ -96,7 +96,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSidebarOpen(true)}>
             <Menu className="h-4 w-4" />
           </Button>
-          <p className="font-serif font-semibold text-base">Rolodex</p>
+          <p className="font-serif font-semibold text-base">Orbit</p>
           <ThemeToggle />
         </div>
 

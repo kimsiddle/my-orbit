@@ -43,6 +43,12 @@ export const ListContactsResponseItem = zod.object({
   linkedinUrl: zod.string().nullish(),
   location: zod.string().nullish(),
   isFavorite: zod.boolean(),
+  linkedinVerifiedAt: zod.coerce
+    .date()
+    .nullish()
+    .describe(
+      "When the contact's professional LinkedIn details were last manually verified",
+    ),
   labels: zod.array(
     zod.object({
       id: zod.number(),
@@ -100,6 +106,12 @@ export const GetContactResponse = zod.object({
   linkedinUrl: zod.string().nullish(),
   location: zod.string().nullish(),
   isFavorite: zod.boolean(),
+  linkedinVerifiedAt: zod.coerce
+    .date()
+    .nullish()
+    .describe(
+      "When the contact's professional LinkedIn details were last manually verified",
+    ),
   labels: zod.array(
     zod.object({
       id: zod.number(),
@@ -132,6 +144,7 @@ export const UpdateContactBody = zod.object({
   linkedinUrl: zod.string().nullish(),
   location: zod.string().nullish(),
   isFavorite: zod.boolean().optional(),
+  linkedinVerifiedAt: zod.coerce.date().nullish(),
   labelIds: zod.array(zod.number()).optional(),
 });
 
@@ -154,6 +167,12 @@ export const UpdateContactResponse = zod.object({
   linkedinUrl: zod.string().nullish(),
   location: zod.string().nullish(),
   isFavorite: zod.boolean(),
+  linkedinVerifiedAt: zod.coerce
+    .date()
+    .nullish()
+    .describe(
+      "When the contact's professional LinkedIn details were last manually verified",
+    ),
   labels: zod.array(
     zod.object({
       id: zod.number(),
@@ -172,6 +191,61 @@ export const UpdateContactResponse = zod.object({
  */
 export const DeleteContactParams = zod.object({
   id: zod.coerce.number(),
+});
+
+/**
+ * Updates professional details (company, title, LinkedIn URL, location) from a manual LinkedIn review and stamps the current time as linkedinVerifiedAt
+ * @summary Mark LinkedIn profile as verified and update professional details
+ */
+export const VerifyLinkedInParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const VerifyLinkedInBody = zod
+  .object({
+    company: zod.string().nullish(),
+    jobTitle: zod.string().nullish(),
+    linkedinUrl: zod.string().nullish(),
+    location: zod.string().nullish(),
+  })
+  .describe("Updated professional details from LinkedIn review");
+
+export const VerifyLinkedInResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  email: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  company: zod.string().nullish(),
+  jobTitle: zod.string().nullish(),
+  category: zod
+    .string()
+    .nullish()
+    .describe("e.g. professional, personal, conference, travel"),
+  howWeMet: zod
+    .string()
+    .nullish()
+    .describe("Context about how you know this person"),
+  notes: zod.string().nullish().describe("General notes about the contact"),
+  linkedinUrl: zod.string().nullish(),
+  location: zod.string().nullish(),
+  isFavorite: zod.boolean(),
+  linkedinVerifiedAt: zod.coerce
+    .date()
+    .nullish()
+    .describe(
+      "When the contact's professional LinkedIn details were last manually verified",
+    ),
+  labels: zod.array(
+    zod.object({
+      id: zod.number(),
+      name: zod.string(),
+      color: zod.string().describe("Hex color code e.g. #3b82f6"),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  lastInteractionAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
 });
 
 /**

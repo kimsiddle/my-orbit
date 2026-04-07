@@ -142,6 +142,39 @@ router.patch("/contacts/:id", async (req, res): Promise<void> => {
   res.json(UpdateContactResponse.parse(full));
 });
 
+router.post("/contacts/:id/linkedin-verify", async (req, res): Promise<void> => {
+  const raw = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+  const id = parseInt(raw, 10);
+  if (isNaN(id)) {
+    res.status(400).json({ error: "Invalid id" });
+    return;
+  }
+
+  const { company, jobTitle, linkedinUrl, location } = req.body as {
+    company?: string | null;
+    jobTitle?: string | null;
+    linkedinUrl?: string | null;
+    location?: string | null;
+  };
+
+  const updateData: Record<string, unknown> = {
+    linkedinVerifiedAt: new Date(),
+  };
+  if (company !== undefined) updateData.company = company;
+  if (jobTitle !== undefined) updateData.jobTitle = jobTitle;
+  if (linkedinUrl !== undefined) updateData.linkedinUrl = linkedinUrl;
+  if (location !== undefined) updateData.location = location;
+
+  const [updated] = await db.update(contactsTable).set(updateData).where(eq(contactsTable.id, id)).returning();
+  if (!updated) {
+    res.status(404).json({ error: "Contact not found" });
+    return;
+  }
+
+  const full = await getContactWithLabels(id);
+  res.json(full);
+});
+
 router.delete("/contacts/:id", async (req, res): Promise<void> => {
   const params = DeleteContactParams.safeParse(req.params);
   if (!params.success) {

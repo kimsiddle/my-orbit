@@ -15,6 +15,7 @@ export const contactsTable = pgTable("contacts", {
   linkedinUrl: text("linkedin_url"),
   location: text("location"),
   isFavorite: boolean("is_favorite").notNull().default(false),
+  linkedinVerifiedAt: timestamp("linkedin_verified_at", { withTimezone: true }),
   lastInteractionAt: timestamp("last_interaction_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),

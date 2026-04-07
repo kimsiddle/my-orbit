@@ -52,6 +52,11 @@ export interface Contact {
   /** @nullable */
   location?: string | null;
   isFavorite: boolean;
+  /**
+   * When the contact's professional LinkedIn details were last manually verified
+   * @nullable
+   */
+  linkedinVerifiedAt?: string | null;
   labels: Label[];
   /** @nullable */
   lastInteractionAt?: string | null;
@@ -103,7 +108,23 @@ export interface UpdateContactBody {
   /** @nullable */
   location?: string | null;
   isFavorite?: boolean;
+  /** @nullable */
+  linkedinVerifiedAt?: string | null;
   labelIds?: number[];
+}
+
+/**
+ * Updated professional details from LinkedIn review
+ */
+export interface LinkedInVerifyBody {
+  /** @nullable */
+  company?: string | null;
+  /** @nullable */
+  jobTitle?: string | null;
+  /** @nullable */
+  linkedinUrl?: string | null;
+  /** @nullable */
+  location?: string | null;
 }
 
 export interface Interaction {

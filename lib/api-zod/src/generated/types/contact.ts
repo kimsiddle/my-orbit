@@ -38,6 +38,11 @@ export interface Contact {
   /** @nullable */
   location?: string | null;
   isFavorite: boolean;
+  /**
+   * When the contact's professional LinkedIn details were last manually verified
+   * @nullable
+   */
+  linkedinVerifiedAt?: Date | null;
   labels: Label[];
   /** @nullable */
   lastInteractionAt?: Date | null;

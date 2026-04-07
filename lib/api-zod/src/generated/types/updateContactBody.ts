@@ -27,5 +27,7 @@ export interface UpdateContactBody {
   /** @nullable */
   location?: string | null;
   isFavorite?: boolean;
+  /** @nullable */
+  linkedinVerifiedAt?: Date | null;
   labelIds?: number[];
 }

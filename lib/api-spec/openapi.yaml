@@ -153,6 +153,38 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /contacts/{id}/linkedin-verify:
+    post:
+      operationId: verifyLinkedIn
+      tags: [contacts]
+      summary: Mark LinkedIn profile as verified and update professional details
+      description: Updates professional details (company, title, LinkedIn URL, location) from a manual LinkedIn review and stamps the current time as linkedinVerifiedAt
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LinkedInVerifyBody"
+      responses:
+        "200":
+          description: Contact updated with verified LinkedIn details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+        "404":
+          description: Contact not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /contacts/{id}/interactions:
     get:
       operationId: listContactInteractions
@@ -553,6 +585,10 @@ components:
           type: ["string", "null"]
         isFavorite:
           type: boolean
+        linkedinVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+          description: When the contact's professional LinkedIn details were last manually verified
         labels:
           type: array
           items:
@@ -629,10 +665,26 @@ components:
           type: ["string", "null"]
         isFavorite:
           type: boolean
+        linkedinVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
         labelIds:
           type: array
           items:
             type: integer
+
+    LinkedInVerifyBody:
+      type: object
+      description: Updated professional details from LinkedIn review
+      properties:
+        company:
+          type: ["string", "null"]
+        jobTitle:
+          type: ["string", "null"]
+        linkedinUrl:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
 
     Interaction:
       type: object
